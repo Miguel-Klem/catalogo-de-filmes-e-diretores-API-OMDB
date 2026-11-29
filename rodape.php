@@ -15,12 +15,12 @@
 
         <div class="rodape-bloco">
             <strong>Projeto do semestre</strong>
-            <p>Escola SENAI A. Jacob Lafer · Turma 1IE-DS · Santo André - SP</p>
+            <p>Escola SENAI A. Jacob Lafer - Turma 1IE-DS - Santo André - SP</p>
         </div>
     </div>
 
     <div class="rodape-copy">
         &copy; 2026 Cineflix. Todos os direitos reservados.<br>
-        O catálogo de filmes usa dados do IMDb, fornecidos pela API do OMDb (omdbapi.com).
+        O catálogo de filmes usa dados da API do OMDb (omdbapi.com).
     </div>
 </footer>

@@ -20,10 +20,10 @@ O projeto segue a base do sistema "Artistas e Músicas", visto em aula, trocando
 | Integrante | Papel no Scrum | Responsabilidades |
 |---|---|---|
 | Felipe de Souza Ferreira | Desenvolvedor | HTML e CSS |
-| Levi Lemos | Desenvolvedor | Protótipo no Figma e desenvolvimento |
-| Miguel Bompadre Klem | Scrum Master | Back-end em PHP, relatório e apresentação |
+| Levi Lemos | Desenvolvedor | Protótipo no Figma e apresentação |
+| Miguel Bompadre Klem | Scrum Master | Back-end em PHP, relatório |
 | Pedro Ruan Xavier Cavalcanti | Product Owner | HTML e CSS |
-| Vitor Nogueira dos Santos | Desenvolvedor | Banco de dados e desenvolvimento |
+| Vitor Nogueira dos Santos | Desenvolvedor | Banco de dados e apresentação|
 
 ## Funcionalidades
 

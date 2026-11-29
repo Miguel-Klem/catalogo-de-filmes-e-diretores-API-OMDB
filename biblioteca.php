@@ -1,6 +1,5 @@
 <?php
-// biblioteca.php
-// lista todos os filmes em cartões, com filtros combináveis e ordenação
+// Biblioteca de filmes com filtros
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -8,9 +7,7 @@ include('funcoes.php');
 $mensagem = null;
 $tipo_mensagem = null;
 
-// -----------------------------------------------
-// excluir (as avaliações e a lista do filme são apagadas antes)
-// -----------------------------------------------
+// Excluir
 if (isset($_GET['excluir_id'])) {
     $id = intval($_GET['excluir_id']);
     excluirAvaliacoesEFavoritos($conexao, $id);
@@ -37,35 +34,33 @@ if (isset($_GET['excluir_id'])) {
     $comando->close();
 }
 
-// -----------------------------------------------
-// filtros da busca
-// -----------------------------------------------
-// começa com 1=1 (sempre verdadeiro) pra poder ir colocando AND nos filtros
+// Filtros
+// 1=1 permite encadear os filtros com AND
 $onde = "1=1";
 $parametros = [];
 $tipos = "";
 
 if (!empty($_GET['diretor'])) {
     $onde .= " AND d.id = ?";
-    $parametros[] = intval($_GET['diretor']); // intval garante que é número
+    $parametros[] = intval($_GET['diretor']); // Garante que é número
     $tipos .= "i";
 }
 
 if (!empty($_GET['genero'])) {
     $onde .= " AND f.genero LIKE ?";
-    $parametros[] = "%" . $_GET['genero'] . "%"; // % = qualquer texto antes e depois
+    $parametros[] = "%" . $_GET['genero'] . "%"; // Busca parcial
     $tipos .= "s";
 }
 
 if (!empty($_GET['busca'])) {
     $onde .= " AND (f.titulo LIKE ? OR d.nome LIKE ?)";
     $busca = "%" . $_GET['busca'] . "%";
-    $parametros[] = $busca; // para o título
-    $parametros[] = $busca; // para o nome do diretor
+    $parametros[] = $busca; // Título
+    $parametros[] = $busca; // Nome do diretor
     $tipos .= "ss";
 }
 
-// ordenação: só aceita as opções da lista (não coloca o que vem da URL direto no SQL)
+// Ordenação (só aceita as opções da lista)
 $ordem = $_GET['ordem'] ?? 'titulo';
 switch ($ordem) {
     case 'recentes':
@@ -79,20 +74,22 @@ switch ($ordem) {
         $ordenar = "f.titulo";
 }
 
-// guarda os filtros atuais pra não perder a busca ao excluir um filme
-$manter_filtros = "busca=" . urlencode($_GET['busca'] ?? '')
-                . "&diretor=" . urlencode($_GET['diretor'] ?? '')
-                . "&genero=" . urlencode($_GET['genero'] ?? '')
-                . "&ordem=" . urlencode($ordem);
+// Visão: cartões ou tabela
+$visao = ($_GET['visao'] ?? 'cartoes') == 'tabela' ? 'tabela' : 'cartoes';
 
-// listas dos selects
+// Mantém os filtros ao excluir
+$base_filtros = "busca=" . urlencode($_GET['busca'] ?? '')
+              . "&diretor=" . urlencode($_GET['diretor'] ?? '')
+              . "&genero=" . urlencode($_GET['genero'] ?? '')
+              . "&ordem=" . urlencode($ordem);
+$manter_filtros = $base_filtros . "&visao=" . $visao;
+
+// Listas dos filtros
 $diretores = $conexao->query("SELECT id, nome FROM diretores ORDER BY nome");
 $generos = $conexao->query("SELECT DISTINCT genero FROM filmes WHERE genero != '' ORDER BY genero");
 
-// -----------------------------------------------
-// consulta principal
-// -----------------------------------------------
-// o JOIN junta filmes com diretores pra pegar o nome do diretor
+// Consulta principal
+// JOIN para trazer o nome do diretor
 $sql = "SELECT f.*, d.nome AS diretor_nome
         FROM filmes f
         JOIN diretores d ON f.diretor_id = d.id
@@ -101,7 +98,7 @@ $sql = "SELECT f.*, d.nome AS diretor_nome
 
 if (!empty($parametros)) {
     $comando = $conexao->prepare($sql);
-    $comando->bind_param($tipos, ...$parametros); // ... espalha o array
+    $comando->bind_param($tipos, ...$parametros); // Passa o array como parâmetros
     $comando->execute();
     $filmes = $comando->get_result();
 } else {
@@ -129,9 +126,10 @@ if (!empty($parametros)) {
         </div>
     </div>
 
-    <!-- filtros (get deixa a busca na URL) -->
+    <!-- Filtros -->
     <div class="filtros">
         <form method="get" class="formulario-filtros">
+            <input type="hidden" name="visao" value="<?php echo $visao; ?>">
             <div class="grupo-filtros quatro">
 
                 <div class="item-filtro">
@@ -192,17 +190,72 @@ if (!empty($parametros)) {
         </div>
     <?php endif; ?>
 
-    <p class="texto-suave"><?php echo $filmes->num_rows; ?> filme(s) encontrado(s)</p>
+    <div class="barra-visao">
+        <span class="texto-suave"><?php echo $filmes->num_rows; ?> filme(s) encontrado(s)</span>
+        <div class="acoes-topo">
+            <a href="?<?php echo $base_filtros; ?>&visao=cartoes" class="botao-voltar <?php echo $visao == 'cartoes' ? 'ativo' : ''; ?>">Cartões</a>
+            <a href="?<?php echo $base_filtros; ?>&visao=tabela" class="botao-voltar <?php echo $visao == 'tabela' ? 'ativo' : ''; ?>">Tabela</a>
+        </div>
+    </div>
 
-    <?php if ($filmes->num_rows > 0): ?>
+    <?php if ($filmes->num_rows == 0): ?>
+        <div class="vazio">
+            <p>Nenhum filme encontrado.</p>
+        </div>
+
+    <?php elseif ($visao == 'tabela'): ?>
+        <!-- Tabela geral -->
+        <div class="tabela-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-imagem">Pôster</th>
+                        <th>Título</th>
+                        <th>Gênero • Ano / Estúdio</th>
+                        <th>Diretor</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php while ($linha = $filmes->fetch_assoc()): ?>
+                        <tr>
+                            <td>
+                                <?php if ($linha['poster_url'] && file_exists($linha['poster_url'])): ?>
+                                    <img src="<?php echo htmlspecialchars($linha['poster_url']); ?>" alt="Pôster" class="miniatura">
+                                <?php else: ?>
+                                    <div class="sem-imagem"></div>
+                                <?php endif; ?>
+                            </td>
+                            <td><a href="filme.php?id=<?php echo $linha['id']; ?>" class="link-destaque"><?php echo htmlspecialchars($linha['titulo']); ?></a></td>
+                            <td><?php echo htmlspecialchars($linha['genero']); ?> • <?php echo htmlspecialchars($linha['ano_estudio']) ?: '—'; ?></td>
+                            <td><?php echo htmlspecialchars($linha['diretor_nome']); ?></td>
+                            <td>
+                                <div class="botoes-acao">
+                                    <?php $id_video = pegarIdYoutube($linha['trailer_url'] ?? ''); ?>
+                                    <?php if ($id_video): ?>
+                                        <a href="https://www.youtube.com/watch?v=<?php echo $id_video; ?>" target="_blank" rel="noopener noreferrer" class="botao-trailer">Assistir</a>
+                                    <?php endif; ?>
+                                    <a href="cadastro_filme.php?editar_id=<?php echo $linha['id']; ?>" class="botao-editar">Editar</a>
+                                    <a href="?excluir_id=<?php echo $linha['id']; ?>&<?php echo $manter_filtros; ?>"
+                                       onclick="return confirm('Excluir <?php echo addslashes($linha['titulo']); ?>?')"
+                                       class="botao-excluir">Excluir</a>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endwhile; ?>
+                </tbody>
+            </table>
+        </div>
+
+    <?php else: ?>
         <div class="grade-filmes">
             <?php while ($filme = $filmes->fetch_assoc()): ?>
                 <?php
-                // botões que aparecem embaixo de cada cartão
+                // Botões do cartão
                 $botoes = '';
                 $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
                 if ($id_video) {
-                    $botoes .= '<a href="https://www.youtube.com/watch?v=' . $id_video . '" target="_blank" rel="noopener noreferrer" class="botao-trailer">Trailer</a>';
+                    $botoes .= '<a href="https://www.youtube.com/watch?v=' . $id_video . '" target="_blank" rel="noopener noreferrer" class="botao-trailer">Assistir</a>';
                 }
                 $botoes .= '<a href="cadastro_filme.php?editar_id=' . $filme['id'] . '" class="botao-editar">Editar</a>';
                 $botoes .= '<a href="?excluir_id=' . $filme['id'] . '&' . $manter_filtros . '" '
@@ -211,10 +264,6 @@ if (!empty($parametros)) {
                 mostrarCartaoFilme($conexao, $filme, $botoes);
                 ?>
             <?php endwhile; ?>
-        </div>
-    <?php else: ?>
-        <div class="vazio">
-            <p>Nenhum filme encontrado.</p>
         </div>
     <?php endif; ?>
 

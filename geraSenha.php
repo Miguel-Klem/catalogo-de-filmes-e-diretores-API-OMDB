@@ -1,4 +1,3 @@
 <?php
-// Rodar no terminal: php geraSenha.php
-// Mostra o hash bcrypt da senha, para colocar no INSERT do usuário no banco
+// Gera o hash bcrypt de uma senha (php geraSenha.php)
 echo password_hash('123', PASSWORD_BCRYPT);

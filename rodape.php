@@ -1,6 +1,5 @@
 <?php
-// rodape.php - rodapé das páginas internas
-// ano de criação do projeto: 2026
+// Rodapé das páginas
 ?>
 <footer class="rodape">
     <div class="rodape-conteudo">

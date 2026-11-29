@@ -1,12 +1,12 @@
 <?php
-// minha_lista.php - filmes que o usuário colocou na lista dele
+// Minha lista de filmes
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
 
 $usuario_id = intval($_SESSION['usuario_id']);
 
-// tirar um filme da lista
+// Tirar da lista
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $filme_id = intval($_POST['filme_id'] ?? 0);
     $comando = $conexao->prepare("DELETE FROM favoritos WHERE filme_id = ? AND usuario_id = ?");
@@ -47,7 +47,7 @@ $filmes = $comando->get_result();
         <div class="grade-filmes">
             <?php while ($filme = $filmes->fetch_assoc()): ?>
                 <?php
-                // botão de tirar da lista (um formulário pequeno dentro do cartão)
+                // Botão de tirar da lista
                 $botao = '<form method="post" action="" class="form-simples">'
                        . '<input type="hidden" name="filme_id" value="' . $filme['id'] . '">'
                        . '<button type="submit" class="botao-excluir">Tirar da lista</button></form>';

@@ -1,10 +1,10 @@
--- Banco de dados do Cineflix (catálogo de filmes e diretores)
+-- Banco de dados do Cineflix
 
 CREATE DATABASE IF NOT EXISTS cinema_senai;
 
 USE cinema_senai;
 
--- Tabela de usuários (login e perfil)
+-- Usuários
 CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario VARCHAR(50) NOT NULL UNIQUE,
@@ -12,7 +12,7 @@ CREATE TABLE usuarios (
     foto_url VARCHAR(255)
 );
 
--- Tabela de diretores
+-- Diretores
 CREATE TABLE diretores (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(120) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE diretores (
     foto_url VARCHAR(255)
 );
 
--- Tabela de filmes (cada filme pertence a um diretor)
+-- Filmes
 CREATE TABLE filmes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     diretor_id INT NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE filmes (
     FOREIGN KEY (diretor_id) REFERENCES diretores(id)
 );
 
--- Tabela de avaliações (cada usuário avalia um filme uma vez, nota de 1 a 5)
+-- Avaliações (uma por usuário e filme)
 CREATE TABLE avaliacoes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     filme_id INT NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE avaliacoes (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
--- Tabela de favoritos (a "Minha lista" de cada usuário)
+-- Minha lista
 CREATE TABLE favoritos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     filme_id INT NOT NULL,
@@ -56,11 +56,11 @@ CREATE TABLE favoritos (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
 );
 
--- Índices para a busca e os filtros da Biblioteca
+-- Índices da busca
 CREATE INDEX idx_filmes_titulo ON filmes(titulo);
 CREATE INDEX idx_filmes_genero ON filmes(genero);
 
--- Usuário padrão: admin / senha 123 (a senha fica em hash bcrypt)
+-- Usuário admin (senha 123, em hash bcrypt)
 INSERT INTO usuarios (usuario, senha) VALUES
 ('admin', '$2y$12$zw1c2aDgt4HHnAzXc3g3dOV6Mn96Dm2UaSIketIhYe1xmtuaJG6qa');
 

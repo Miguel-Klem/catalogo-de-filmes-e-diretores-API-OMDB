@@ -1,5 +1,5 @@
 <?php
-// Se já está logado vai pro index.php, senão confere usuário e senha no banco
+// Login do usuário
 session_start();
 
 if (isset($_SESSION['usuario'])) {
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tipo_mensagem = "erro";
     } else {
 
-        // ? é trocado pelo valor com segurança (evita SQL Injection)
+        // Prepared statement (evita SQL Injection)
         $comando = $conexao->prepare("SELECT * FROM usuarios WHERE usuario = ?");
         $comando->bind_param("s", $usuario);
         $comando->execute();
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($resultado->num_rows > 0) {
             $linha = $resultado->fetch_assoc();
 
-            // Compara a senha digitada com o hash que está no banco
+            // Compara a senha com o hash do banco
             if (password_verify($senha, $linha['senha'])) {
                 $_SESSION['usuario'] = $usuario;
                 $_SESSION['usuario_id'] = $linha['id'];
@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="mensagem sucesso">Você saiu do sistema.</div>
         <?php endif; ?>
 
-        <!-- Os dados não aparecem na URL -->
+        <!-- Envia por POST -->
         <?php if (isset($_GET['cadastro']) && $_GET['cadastro'] === 'sucesso'): ?>
             <div class="mensagem sucesso">Conta criada! Entre com seu usuário e senha.</div>
         <?php endif; ?>

@@ -1,6 +1,5 @@
 <?php
-// catalogo_filme.php - detalhes de um filme do catálogo (dados vêm da API do OMDb)
-// aqui só se consulta: o filme não é gravado no nosso banco
+// Detalhes de um filme da API
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -9,7 +8,7 @@ include('omdb.php');
 $imdb_id = $_GET['id'] ?? '';
 $erro = '';
 
-// o código do IMDb sempre é "tt" seguido de números
+// Código do IMDb: "tt" + números
 if (!preg_match('/^tt[0-9]+$/', $imdb_id)) {
     $erro = 'Filme inválido.';
 } else {
@@ -20,7 +19,7 @@ if (!preg_match('/^tt[0-9]+$/', $imdb_id)) {
 }
 
 if ($erro == '') {
-    // título em português, se o filme estiver nas listas do omdb.php
+    // Título em português (se estiver na lista)
     $titulo = $filme['Title'];
     if (isset($lista_aclamados[$imdb_id])) {
         $titulo = $lista_aclamados[$imdb_id];
@@ -96,6 +95,7 @@ if ($erro == '') {
                 <p class="filme-sinopse"><?php echo $sinopse != '' ? htmlspecialchars($sinopse) : 'Sem sinopse.'; ?></p>
 
                 <div class="botoes-acao">
+                    <a href="https://www.youtube.com/results?search_query=<?php echo urlencode($filme['Title'] . ' ' . substr(valorOmdb($filme, 'Year'), 0, 4) . ' official trailer'); ?>" target="_blank" rel="noopener noreferrer" class="botao-trailer">Assistir ao trailer</a>
                     <a href="https://www.imdb.com/title/<?php echo htmlspecialchars($imdb_id); ?>/" target="_blank" rel="noopener noreferrer" class="botao-trailer">Ver no IMDb</a>
                     <a href="index.php" class="botao-voltar">Voltar ao início</a>
                 </div>

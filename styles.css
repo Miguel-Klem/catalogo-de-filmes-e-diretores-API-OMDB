@@ -12,7 +12,7 @@
  --raio:            8px;
  --fonte:           'Segoe UI', Arial, sans-serif;
 
- /* logo do Cineflix (nome) */
+ /* Logo do Cineflix (nome) */
  --logo-cor:        #e50914;
  --logo-fonte:      'Arial Black', Arial, sans-serif;
  --logo-tamanho:    2.5rem;
@@ -45,7 +45,7 @@ h3 {
 }
 
 
-/* layout geral */
+/* Layout geral */
 .conteudo {
     flex: 1;
     width: 100%;
@@ -312,7 +312,7 @@ small {
 
 /* Tabelas */
 
-/* overflow-x: Cria automaticamente a rolagem lateral no celular */
+/* Overflow-x: Cria automaticamente a rolagem lateral no celular */
 .tabela-container {
     overflow-x: auto;
     background: var(--superficie);
@@ -355,7 +355,7 @@ tr:hover td {
     border-radius: var(--raio);
 }
 
-/* Quadrado com emoji quando não tem imagem */
+/* Quadrado quando não tem imagem */
 .sem-imagem {
     width: 60px;
     height: 60px;
@@ -471,12 +471,12 @@ tr:hover td {
    filme, perfil e avaliações)
 ============================================= */
 
-/* variáveis novas */
+/* Variáveis novas */
 :root {
     --estrela: #f5c518;
 }
 
-/* ---------- menu do topo ---------- */
+/* Menu do topo */
 .menu-topo {
     position: sticky;
     top: 0;
@@ -581,7 +581,7 @@ tr:hover td {
     color: var(--vermelho);
 }
 
-/* ---------- textos e links ---------- */
+/* Textos e links */
 .link-destaque {
     color: var(--vermelho);
     text-decoration: none;
@@ -614,7 +614,7 @@ tr:hover td {
     margin-bottom: 1rem;
 }
 
-/* ---------- início ---------- */
+/* Início */
 .destaque {
     padding: 2.5rem 2rem;
     background: var(--superficie);
@@ -647,7 +647,7 @@ tr:hover td {
 
 .numeros {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
 }
 
@@ -670,7 +670,7 @@ tr:hover td {
     font-size: 0.9rem;
 }
 
-/* ---------- cartões de filme ---------- */
+/* Cartões de filme */
 .grade-filmes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -759,7 +759,7 @@ tr:hover td {
     font-size: 1.4rem;
 }
 
-/* ---------- página do filme ---------- */
+/* Página do filme */
 .filme-topo {
     display: grid;
     grid-template-columns: 240px 1fr;
@@ -819,7 +819,7 @@ tr:hover td {
     color: var(--verde);
 }
 
-/* ---------- avaliações ---------- */
+/* Avaliações */
 .form-avaliar {
     max-width: 600px;
 }
@@ -860,7 +860,7 @@ tr:hover td {
     color: var(--texto-suave);
 }
 
-/* ---------- perfil ---------- */
+/* Perfil */
 .perfil-topo {
     display: flex;
     align-items: center;
@@ -904,12 +904,12 @@ tr:hover td {
     border: 1px solid var(--vermelho-escuro);
 }
 
-/* ---------- filtros com 4 colunas ---------- */
+/* Filtros com 4 colunas */
 .grupo-filtros.quatro {
     grid-template-columns: 2fr 1fr 1fr 1fr;
 }
 
-/* ---------- celular ---------- */
+/* Celular */
 @media (max-width: 768px) {
     .menu-topo {
         flex-wrap: wrap;
@@ -939,7 +939,7 @@ tr:hover td {
 }
 
 
-/* ---------- números clicáveis do início ---------- */
+/* Números clicáveis do início */
 a.numero-cartao {
     display: block;
     color: var(--texto);
@@ -952,7 +952,7 @@ a.numero-cartao:hover {
     border-color: var(--vermelho);
 }
 
-/* ---------- top 15: 5 filmes por linha ---------- */
+/* Top 15: 5 filmes por linha */
 .grade-top {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -965,7 +965,7 @@ a.numero-cartao:hover {
     font-size: 0.85rem;
 }
 
-/* ---------- rodapé ---------- */
+/* Rodapé */
 .rodape {
     margin-top: 3rem;
     background: #000000;
@@ -1001,7 +1001,7 @@ a.numero-cartao:hover {
     border-top: 1px solid var(--borda);
 }
 
-/* botões pequenos dentro dos cartões */
+/* Botões pequenos dentro dos cartões */
 .cartao-acoes a,
 .cartao-acoes button {
     padding: 0.35rem 0.6rem;
@@ -1033,7 +1033,7 @@ a.numero-cartao:hover {
 }
 
 
-/* ---------- filme em destaque (início) ---------- */
+/* Filme em destaque (início) */
 .banner-filme {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -1071,5 +1071,28 @@ a.numero-cartao:hover {
 @media (max-width: 768px) {
     .banner-filme {
         grid-template-columns: 1fr;
+    }
+}
+
+
+/* Alternar cartões e tabela */
+.barra-visao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.barra-visao .texto-suave {
+    margin-bottom: 0;
+}
+
+.botao-voltar.ativo {
+    background: var(--vermelho);
+}
+
+@media (min-width: 769px) and (max-width: 900px) {
+    .numeros {
+        grid-template-columns: 1fr 1fr;
     }
 }

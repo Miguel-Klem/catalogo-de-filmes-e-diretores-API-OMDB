@@ -1,10 +1,8 @@
 <?php
-// cadastro.php - tela principal do sistema
-// quem ainda não tem conta cria uma aqui
-// quem já tem conta clica em "Já tenho conta" e vai pro login.php
+// Tela de cadastro de usuário
 session_start();
 
-// se já está logado, vai direto pro início
+// Se já está logado, vai para o início
 if (isset($_SESSION['usuario'])) {
     header('Location: index.php');
     exit();
@@ -23,14 +21,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $mensagem = "Preencha todos os campos.";
         $tipo_mensagem = "erro";
     } elseif (!preg_match('/^[a-zA-Z0-9_.]+$/', $usuario)) {
-        // só letras, números, _ e .
+        // Só letras, números, _ e .
         $mensagem = "O usuário só pode ter letras, números, ponto e underline (sem espaços).";
         $tipo_mensagem = "erro";
     } elseif (strlen($senha) < 4) {
         $mensagem = "A senha precisa ter pelo menos 4 caracteres.";
         $tipo_mensagem = "erro";
     } else {
-        // confere se o usuário já existe
+        // Confere se o usuário já existe
         $comando = $conexao->prepare("SELECT id FROM usuarios WHERE usuario = ?");
         $comando->bind_param("s", $usuario);
         $comando->execute();
@@ -41,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $mensagem = "Esse usuário já existe. Escolha outro ou entre na sua conta.";
             $tipo_mensagem = "erro";
         } else {
-            // a senha é guardada com bcrypt, igual no login
+            // Senha criptografada com bcrypt
             $hash = password_hash($senha, PASSWORD_BCRYPT);
 
             $comando = $conexao->prepare("INSERT INTO usuarios (usuario, senha) VALUES (?, ?)");
@@ -96,7 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" name="senha" required>
             </div>
-
 
             <button type="submit" class="botao-principal">Criar conta</button>
         </form>

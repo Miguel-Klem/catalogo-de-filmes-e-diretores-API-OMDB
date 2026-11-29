@@ -1,14 +1,8 @@
 <?php
-// omdb.php - funções para falar com a API do OMDb (dados do IMDb)
-// as páginas que mostram o catálogo dão include nesse arquivo
+// Funções da API do OMDb
 include('config_api.php');
 
-// -----------------------------------------------
-// filmes do catálogo da página inicial
-// formato:  'código do IMDb' => 'título em português'
-// a API devolve tudo em inglês, então o título em português fica aqui
-// (para trocar um filme é só pegar o código dele na página do IMDb, que começa com tt)
-// -----------------------------------------------
+// Filmes do catálogo (código do IMDb => título em português)
 $lista_aclamados = [
     'tt0111161' => 'Um Sonho de Liberdade',
     'tt0068646' => 'O Poderoso Chefão',
@@ -40,9 +34,7 @@ $lista_classicos = [
     'tt0073486' => 'Um Estranho no Ninho'
 ];
 
-// -----------------------------------------------
-// explica, em português, por que a chamada à API falhou
-// -----------------------------------------------
+// Motivo da falha da API
 function motivoFalhaApi($detalhe_php) {
     if (!ini_get('allow_url_fopen')) {
         return "O PHP está com o allow_url_fopen desligado. No php.ini coloque allow_url_fopen = On e reinicie o Apache.";
@@ -50,13 +42,7 @@ function motivoFalhaApi($detalhe_php) {
     return "Não foi possível falar com a API do OMDb. Verifique a internet. Detalhe técnico: " . $detalhe_php;
 }
 
-// -----------------------------------------------
-// chama a API e devolve a resposta em array
-//   - devolve ['erro' => '...'] quando não deu certo (com o motivo)
-// as respostas ficam guardadas na pasta cache por 24 horas:
-// a página abre mais rápido e, se a internet cair, o sistema usa o que já baixou
-// $usar_cache = false é usado só no teste_api.php
-// -----------------------------------------------
+// Chama a API e devolve um array (com 'erro' se falhar)
 function chamarOmdb($parametros, $usar_cache = true) {
     global $chave_omdb;
 
@@ -64,7 +50,7 @@ function chamarOmdb($parametros, $usar_cache = true) {
         return ['erro' => 'A chave da API ainda não foi configurada. Abra o arquivo config_api.php e cole a chave do OMDb.'];
     }
 
-    // o OMDb aceita http comum (não precisa do openssl)
+    // O OMDb funciona por http
     $url = "http://www.omdbapi.com/?apikey=" . urlencode($chave_omdb) . $parametros;
 
     if (!file_exists("cache")) {
@@ -72,7 +58,7 @@ function chamarOmdb($parametros, $usar_cache = true) {
     }
     $arquivo = "cache/" . md5($url) . ".json";
 
-    // se o arquivo tem menos de 24 horas, usa ele sem chamar a API
+    // Usa o cache se tem menos de 24 horas
     if ($usar_cache && file_exists($arquivo) && (time() - filemtime($arquivo)) < 86400) {
         return json_decode(file_get_contents($arquivo), true);
     }
@@ -85,28 +71,28 @@ function chamarOmdb($parametros, $usar_cache = true) {
         $dados = json_decode($resposta, true);
 
         if (is_array($dados)) {
-            // o OMDb manda "Response": "False" (texto) quando algo deu errado
+            // Response vem como texto
             if (($dados['Response'] ?? '') === 'False') {
                 return ['erro' => 'A API respondeu com erro: ' . ($dados['Error'] ?? 'erro desconhecido')];
             }
-            file_put_contents($arquivo, $resposta); // guarda no cache
+            file_put_contents($arquivo, $resposta); // Guarda no cache
             return $dados;
         }
     }
 
-    // não deu certo: usa o cache antigo, se existir
+    // Se falhou, usa o cache antigo
     if (file_exists($arquivo)) {
         return json_decode(file_get_contents($arquivo), true);
     }
     return ['erro' => motivoFalhaApi($detalhe)];
 }
 
-// busca um filme pelo código do IMDb (i=)
+// Busca um filme pelo código do IMDb
 function buscarFilmeOmdb($imdb_id, $sinopse = 'short') {
     return chamarOmdb("&i=" . urlencode($imdb_id) . "&plot=" . $sinopse);
 }
 
-// o OMDb manda "N/A" quando não tem a informação: aqui vira texto vazio
+// Troca N/A por texto vazio
 function valorOmdb($filme, $campo) {
     $valor = $filme[$campo] ?? '';
     if ($valor == 'N/A') {
@@ -115,10 +101,7 @@ function valorOmdb($filme, $campo) {
     return $valor;
 }
 
-// -----------------------------------------------
-// desenha o cartão de um filme do catálogo (clica e abre catalogo_filme.php)
-// $titulo_pt = título em português (se tiver)
-// -----------------------------------------------
+// Cartão de um filme da API
 function mostrarCartaoOmdb($filme, $titulo_pt = '', $posicao = 0) {
     $titulo = $titulo_pt != '' ? $titulo_pt : $filme['Title'];
     $poster = valorOmdb($filme, 'Poster');

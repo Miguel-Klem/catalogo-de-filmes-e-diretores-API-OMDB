@@ -1,6 +1,5 @@
 <?php
-// cadastro_filme.php
-// CRUD de filmes. O diretor_id liga o filme ao diretor (chave estrangeira)
+// CRUD dos Filmes
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -8,7 +7,7 @@ include('funcoes.php');
 $mensagem = null;
 $classe = null;
 
-// cadastrar e editar
+// Cadastrar e editar
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $id = $_POST['id'] ?? '';
     $diretor_id = $_POST['diretor_id'] ?? '';
@@ -18,12 +17,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $sinopse = $_POST['sinopse'] ?? '';
     $trailer_url = $_POST['trailer_url'] ?? '';
 
-    // valida o link do trailer
-    if (!empty($trailer_url) && empty(pegarIdYoutube($trailer_url))) {  // o trailer é opcional, mas se vier preenchido tem que ser do YouTube
+    // Valida o link do trailer
+    if (empty(pegarIdYoutube($trailer_url))) {
         $mensagem = "Insira um link válido do YouTube (ex: https://www.youtube.com/watch?v=...).";
         $classe = "erro";
     } else {
-        // upload do pôster (se enviou)
+        // Pôster (se enviou)
         $poster_url = "";
         if (isset($_FILES['poster_url']) && $_FILES['poster_url']['error'] == 0) {
             $upload = redimensionarESalvarImagem($_FILES['poster_url']);
@@ -37,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if (!isset($classe)) {
             if ($id) {
-                // editar (só troca o pôster se enviou um novo)
+                // Editar
                 $sql = "UPDATE filmes SET diretor_id=?, titulo=?, ano_estudio=?, genero=?, sinopse=?, trailer_url=?";
                 $parametros = [$diretor_id, $titulo, $ano_estudio, $genero, $sinopse, $trailer_url];
                 if ($poster_url) {
@@ -52,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $comando->bind_param($tipos, ...$parametros);
                 $mensagem = "Filme atualizado com sucesso!";
             } else {
-                // cadastrar
+                // Cadastrar
                 $comando = $conexao->prepare("INSERT INTO filmes (diretor_id, titulo, ano_estudio, genero, sinopse, trailer_url, poster_url) VALUES (?,?,?,?,?,?,?)");
                 $comando->bind_param("sssssss", $diretor_id, $titulo, $ano_estudio, $genero, $sinopse, $trailer_url, $poster_url);
                 $mensagem = "Filme cadastrado com sucesso!";
@@ -69,10 +68,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 }
 
-// excluir (apaga o pôster da pasta img também)
+// Excluir
 if (isset($_GET['excluir_id'])) {
     $id = intval($_GET['excluir_id']);
-    excluirAvaliacoesEFavoritos($conexao, $id); // apaga o que está ligado ao filme antes
+    excluirAvaliacoesEFavoritos($conexao, $id); // Apaga avaliações e lista do filme
 
     $comando = $conexao->prepare("SELECT poster_url FROM filmes WHERE id = ?");
     $comando->bind_param("i", $id);
@@ -80,7 +79,7 @@ if (isset($_GET['excluir_id'])) {
     $arquivo = $comando->get_result()->fetch_assoc();
     $comando->close();
 
-    // unlink apaga o arquivo da pasta img
+    // Apaga o arquivo do pôster
     if ($arquivo && !empty($arquivo['poster_url']) && file_exists($arquivo['poster_url'])) {
         unlink($arquivo['poster_url']);
     }
@@ -97,9 +96,9 @@ if (isset($_GET['excluir_id'])) {
     $comando->close();
 }
 
-// buscar os dados para a tela
+// Buscar os dados para a tela
 
-// filme que está sendo editado
+// Filme em edição
 $filme = null;
 if (isset($_GET['editar_id'])) {
     $editar_id = intval($_GET['editar_id']);
@@ -110,10 +109,10 @@ if (isset($_GET['editar_id'])) {
     $comando->close();
 }
 
-// diretores para o select do formulário
+// Diretores para o select
 $diretores = $conexao->query("SELECT id, nome FROM diretores ORDER BY nome");
 
-// se veio do botão "Filmes" da tela de diretores, mostra só os filmes dele
+// Filtra pelo diretor, se veio da tela de diretores
 $diretor_id_filtro = isset($_GET['diretor_id']) ? intval($_GET['diretor_id']) : ($filme['diretor_id'] ?? null);
 
 $sql_lista = "SELECT f.*, d.nome AS diretor_nome FROM filmes f JOIN diretores d ON f.diretor_id = d.id";
@@ -191,10 +190,10 @@ if ($diretor_id_filtro) {
             </div>
 
             <div class="grupo-campo">
-                <label for="trailer_url">Link do Trailer (YouTube)</label>
+                <label for="trailer_url">Link do Trailer (YouTube) *</label>
                 <input type="text" id="trailer_url" name="trailer_url"
                        value="<?php echo htmlspecialchars($filme['trailer_url'] ?? ''); ?>"
-                       placeholder="https://www.youtube.com/watch?v=...">
+                       required placeholder="https://www.youtube.com/watch?v=...">
             </div>
 
             <div class="grupo-campo">
@@ -228,7 +227,7 @@ if ($diretor_id_filtro) {
         </div>
     </form>
 
-    <!-- tabela de filmes -->
+    <!-- Tabela de filmes -->
     <h3>Filmes Cadastrados</h3>
 
     <div class="tabela-container">
@@ -263,13 +262,13 @@ if ($diretor_id_filtro) {
                             <td>
                                 <div class="botoes-acao">
                                     <?php
-                                    // monta o link do trailer com o id do vídeo
+                                    // Link do trailer
                                     $id_video = pegarIdYoutube($linha['trailer_url'] ?? '');
                                     if ($id_video):
                                     ?>
                                         <a href="https://www.youtube.com/watch?v=<?php echo $id_video; ?>"
                                            target="_blank" rel="noopener noreferrer"
-                                           class="botao-trailer">Trailer</a>
+                                           class="botao-trailer">Assistir</a>
                                     <?php endif; ?>
                                     <a href="?editar_id=<?php echo $linha['id']; ?>" class="botao-editar">Editar</a>
                                     <a href="?excluir_id=<?php echo $linha['id']; ?>"

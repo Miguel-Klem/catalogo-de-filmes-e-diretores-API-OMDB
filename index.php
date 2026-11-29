@@ -1,6 +1,5 @@
 <?php
-// index.php - página inicial
-// boas-vindas, números do sistema (clicáveis) e o catálogo de filmes que vem da API do OMDb
+// Página inicial
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -8,7 +7,7 @@ include('omdb.php');
 
 $id_usuario = intval($_SESSION['usuario_id']);
 
-// números do sistema (são os filmes e diretores cadastrados no nosso banco)
+// Totais do sistema
 $total_diretores = $conexao->query("SELECT COUNT(*) AS total FROM diretores")->fetch_assoc()['total'];
 $total_filmes = $conexao->query("SELECT COUNT(*) AS total FROM filmes")->fetch_assoc()['total'];
 
@@ -18,14 +17,13 @@ $comando->execute();
 $total_lista = $comando->get_result()->fetch_assoc()['total'];
 $comando->close();
 
-// seções do catálogo (as listas de filmes ficam no omdb.php)
+// Seções do catálogo
 $secoes = [
     ['titulo' => 'Aclamados pela crítica', 'filmes' => $lista_aclamados, 'posicao' => true],
     ['titulo' => 'Clássicos e sucessos',   'filmes' => $lista_classicos, 'posicao' => false]
 ];
 
-// busca na API os dados de cada filme (um por vez)
-// se a primeira chamada der erro, para tudo e mostra o motivo (não adianta tentar os outros)
+// Busca os filmes na API (para no primeiro erro)
 $catalogo = [];
 $erro_api = '';
 foreach ($secoes as $indice => $secao) {
@@ -33,7 +31,7 @@ foreach ($secoes as $indice => $secao) {
         $dados = buscarFilmeOmdb($imdb_id);
         if (isset($dados['erro'])) {
             $erro_api = $dados['erro'];
-            break 2; // sai dos dois foreach
+            break 2; // Sai dos dois foreach
         }
         $catalogo[$indice][] = ['dados' => $dados, 'titulo_pt' => $titulo_pt];
     }
@@ -53,30 +51,34 @@ foreach ($secoes as $indice => $secao) {
 
 <div class="conteudo">
 
-    <!-- faixa de boas-vindas -->
+    <!-- Boas-vindas -->
     <section class="destaque">
-        <p class="destaque-pequeno">Bem-vindo de volta</p>
-        <h1>Olá, <?php echo htmlspecialchars($_SESSION['usuario']); ?>!</h1>
+        <p class="destaque-pequeno">Cineflix</p>
+        <h1>Bem-vindo, <?php echo htmlspecialchars($_SESSION['usuario']); ?>!</h1>
         <p>Veja os filmes mais aclamados e acompanhe o seu catálogo.</p>
     </section>
 
-    <!-- números do sistema (cada um leva para a página da função) -->
+    <!-- Atalhos -->
     <section class="numeros">
-        <a href="biblioteca.php" class="numero-cartao">
-            <div class="numero-valor"><?php echo $total_filmes; ?></div>
-            <div class="numero-texto">Filmes cadastrados</div>
-        </a>
         <a href="cadastro_diretor.php" class="numero-cartao">
             <div class="numero-valor"><?php echo $total_diretores; ?></div>
-            <div class="numero-texto">Diretores cadastrados</div>
+            <div class="numero-texto">Gerenciar diretores</div>
+        </a>
+        <a href="cadastro_filme.php" class="numero-cartao">
+            <div class="numero-valor"><?php echo $total_filmes; ?></div>
+            <div class="numero-texto">Cadastrar filmes</div>
+        </a>
+        <a href="biblioteca.php" class="numero-cartao">
+            <div class="numero-valor"><?php echo $total_filmes; ?></div>
+            <div class="numero-texto">Biblioteca de filmes</div>
         </a>
         <a href="minha_lista.php" class="numero-cartao">
             <div class="numero-valor"><?php echo $total_lista; ?></div>
-            <div class="numero-texto">Filmes na sua lista</div>
+            <div class="numero-texto">Minha lista</div>
         </a>
     </section>
 
-    <!-- catálogo: uma seção embaixo da outra, é só rolar a página -->
+    <!-- Catálogo -->
     <?php if ($erro_api != ''): ?>
         <div class="mensagem erro"><?php echo htmlspecialchars($erro_api); ?></div>
     <?php else: ?>

@@ -1,5 +1,5 @@
 <?php
-// logout.php - sair do sistema
+// Sair do sistema
 session_start();
 
 // Limpa a sessão
@@ -10,7 +10,7 @@ if (isset($_COOKIE[session_name()])) {
     setcookie(session_name(), '', time() - 42000, '/');
 }
 
-// Destrói a sessão e volta pro login
+// Destrói a sessão e volta para o login
 session_destroy();
 header('Location: login.php?logout=sucesso');
 exit();

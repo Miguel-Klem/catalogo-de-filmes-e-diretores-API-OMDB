@@ -16,14 +16,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $pais = $_POST['pais'] ?? '';
     $estilo = $_POST['estilo'] ?? '';
 
-    // Se enviou foto, redimensiona e salva ela
+    // Foto (se enviou)
     $foto_url = "";
     if (isset($_FILES['imagem']) && $_FILES['imagem']['error'] == 0) {
         $upload = redimensionarESalvarImagem($_FILES['imagem']);
         if (str_starts_with($upload, 'img/')) {
             $foto_url = $upload;
         } else {
-            $mensagem = $upload; // Aqui $upload é a mensagem de erro
+            $mensagem = $upload; // Mensagem de erro do upload
             $classe = "erro";
         }
     }
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!isset($classe)) {
         if ($id) {
 
-            // Editar (só troca a foto se enviou uma nova)
+            // Editar
             $sql = "UPDATE diretores SET nome=?, pais=?, estilo=?";
             $parametros = [$nome, $pais, $estilo];
             if ($foto_url) {
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $parametros[] = intval($id);
 
             $comando = $conexao->prepare($sql);
-            // Indentifica o "s" para texto e o "i" para o id no final
+            // Tipos: s = texto, i = inteiro
             $tipos = str_repeat('s', count($parametros) - 1) . 'i';
             $comando->bind_param($tipos, ...$parametros);
             $mensagem = "Diretor atualizado com sucesso!";
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 if (isset($_GET['excluir_id'])) {
     $id = intval($_GET['excluir_id']);
 
-    // Não deixa excluir diretor que tem filmes
+    // Regra: diretor com filmes não pode ser excluído
     $verifica = $conexao->prepare("SELECT COUNT(*) AS total FROM filmes WHERE diretor_id = ?");
     $verifica->bind_param("i", $id);
     $verifica->execute();
@@ -129,10 +129,10 @@ $diretores = $conexao->query("SELECT * FROM diretores ORDER BY nome");
         </div>
     <?php endif; ?>
 
-    <!-- enctype: É obrigatório para enviar arquivo -->
+    <!-- Necessário para enviar arquivo -->
     <form method="post" action="" enctype="multipart/form-data">
 
-        <!-- Guarda o id quando está editando -->
+        <!-- Id do diretor (edição) -->
         <input type="hidden" name="id" value="<?php echo $diretor['id'] ?? ''; ?>">
 
         <div class="grade-formulario">
@@ -207,7 +207,7 @@ $diretores = $conexao->query("SELECT * FROM diretores ORDER BY nome");
                                          alt="<?php echo htmlspecialchars($linha['nome']); ?>"
                                          class="miniatura">
                                 <?php else: ?>
-                                    <!-- sem foto: mostra um emoji -->
+                                    <!-- Sem foto -->
                                     <div class="sem-imagem"></div>
                                 <?php endif; ?>
                             </td>

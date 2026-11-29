@@ -1,6 +1,5 @@
 <?php
-// filme.php - página de um filme
-// mostra os dados, o trailer, a média das notas e deixa o usuário avaliar e favoritar
+// Página do filme: avaliação e Minha lista
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -10,9 +9,7 @@ $usuario_id = intval($_SESSION['usuario_id']);
 $mensagem = '';
 $tipo_mensagem = '';
 
-// -----------------------------------------------
-// ações do formulário (avaliar, apagar avaliação, favoritar)
-// -----------------------------------------------
+// Ações do formulário
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $acao = $_POST['acao'] ?? '';
 
@@ -24,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $mensagem = "Escolha uma nota de 1 a 5.";
             $tipo_mensagem = "erro";
         } else {
-            // se o usuário já avaliou, atualiza; senão, cria
+            // Atualiza se já avaliou, senão cria
             $comando = $conexao->prepare("SELECT id FROM avaliacoes WHERE filme_id = ? AND usuario_id = ?");
             $comando->bind_param("ii", $filme_id, $usuario_id);
             $comando->execute();
@@ -55,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     if ($acao == 'favoritar') {
-        // se já está na lista tira, se não está coloca
+        // Adiciona ou remove da lista
         $comando = $conexao->prepare("SELECT id FROM favoritos WHERE filme_id = ? AND usuario_id = ?");
         $comando->bind_param("ii", $filme_id, $usuario_id);
         $comando->execute();
@@ -81,9 +78,7 @@ if (isset($_GET['importado'])) {
     $tipo_mensagem = "sucesso";
 }
 
-// -----------------------------------------------
-// busca os dados da página
-// -----------------------------------------------
+// Buscar os dados da página
 $comando = $conexao->prepare("SELECT f.*, d.nome AS diretor_nome, d.id AS diretor_codigo
                               FROM filmes f
                               JOIN diretores d ON f.diretor_id = d.id
@@ -100,21 +95,21 @@ if (!$filme) {
 
 $avaliacao = mediaDoFilme($conexao, $filme_id);
 
-// a avaliação do usuário logado (se tiver)
+// Avaliação do usuário
 $comando = $conexao->prepare("SELECT nota, comentario FROM avaliacoes WHERE filme_id = ? AND usuario_id = ?");
 $comando->bind_param("ii", $filme_id, $usuario_id);
 $comando->execute();
 $minha = $comando->get_result()->fetch_assoc();
 $comando->close();
 
-// está na lista do usuário?
+// Está na lista do usuário?
 $comando = $conexao->prepare("SELECT id FROM favoritos WHERE filme_id = ? AND usuario_id = ?");
 $comando->bind_param("ii", $filme_id, $usuario_id);
 $comando->execute();
 $na_lista = $comando->get_result()->num_rows > 0;
 $comando->close();
 
-// todas as avaliações do filme
+// Avaliações do filme
 $comando = $conexao->prepare("SELECT a.nota, a.comentario, u.usuario AS usuario_nome
                               FROM avaliacoes a
                               JOIN usuarios u ON a.usuario_id = u.id
@@ -146,7 +141,7 @@ $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
         </div>
     <?php endif; ?>
 
-    <!-- parte de cima: pôster e informações -->
+    <!-- Pôster e informações -->
     <section class="filme-topo">
         <div class="filme-poster">
             <?php if (!empty($filme['poster_url']) && file_exists($filme['poster_url'])): ?>
@@ -185,7 +180,7 @@ $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
                     <a href="https://www.youtube.com/watch?v=<?php echo $id_video; ?>" target="_blank" rel="noopener noreferrer" class="botao-trailer">Assistir ao trailer</a>
                 <?php endif; ?>
 
-                <!-- botão que coloca/tira o filme da lista do usuário -->
+                <!-- Botão da Minha lista -->
                 <form method="post" action="" class="form-simples">
                     <input type="hidden" name="acao" value="favoritar">
                     <button type="submit" class="botao-lista <?php echo $na_lista ? 'na-lista' : ''; ?>">
@@ -198,7 +193,7 @@ $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
         </div>
     </section>
 
-    <!-- avaliação do usuário -->
+    <!-- Avaliação do usuário -->
     <h2 class="titulo-secao">Sua avaliação</h2>
     <form method="post" action="" class="form-avaliar">
         <input type="hidden" name="acao" value="avaliar">
@@ -229,7 +224,7 @@ $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
         </form>
     <?php endif; ?>
 
-    <!-- avaliações de todos -->
+    <!-- Avaliações de todos -->
     <h2 class="titulo-secao">Avaliações (<?php echo $avaliacao['total']; ?>)</h2>
     <?php if ($avaliacoes->num_rows > 0): ?>
         <div class="lista-avaliacoes">

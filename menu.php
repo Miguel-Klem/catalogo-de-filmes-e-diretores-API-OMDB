@@ -1,9 +1,8 @@
 <?php
-// menu.php - barra de abas do topo
-// as páginas internas dão include aqui depois do <body>
-// antes do include a página define $pagina_atual (ex: $pagina_atual = 'inicio';) para marcar a aba ativa
+// Menu do topo
+// Cada página define $pagina_atual para marcar a aba ativa
 
-// pega nome e foto do usuário logado para mostrar no canto direito
+// Usuário e foto do canto direito
 $comando_menu = $conexao->prepare("SELECT usuario, foto_url FROM usuarios WHERE id = ?");
 $id_menu = intval($_SESSION['usuario_id'] ?? 0);
 $comando_menu->bind_param("i", $id_menu);
@@ -15,7 +14,7 @@ if (!$dados_menu) {
     $dados_menu = ['usuario' => $_SESSION['usuario'], 'foto_url' => ''];
 }
 
-// cada aba: chave => [arquivo, texto]
+// Abas do menu
 $abas = [
     'inicio'     => ['index.php', 'Início'],
     'diretores'  => ['cadastro_diretor.php', 'Diretores'],
@@ -37,7 +36,7 @@ $abas = [
         <?php endforeach; ?>
     </ul>
 
-    <!-- canto direito: perfil e sair -->
+    <!-- Perfil e sair -->
     <div class="menu-usuario">
         <a href="perfil.php" class="menu-perfil <?php echo (isset($pagina_atual) && $pagina_atual == 'perfil') ? 'ativa' : ''; ?>">
             <?php if (!empty($dados_menu['foto_url']) && file_exists($dados_menu['foto_url'])): ?>

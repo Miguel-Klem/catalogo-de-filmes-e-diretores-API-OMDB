@@ -1,6 +1,5 @@
 <?php
-// perfil.php - perfil do usuário
-// aqui dá para trocar ou remover a foto e excluir a conta
+// Perfil do usuário
 include('valida_sessao.php');
 include('conexao.php');
 include('funcoes.php');
@@ -9,7 +8,7 @@ $usuario_id = intval($_SESSION['usuario_id']);
 $mensagem = '';
 $tipo_mensagem = '';
 
-// pega os dados atuais do usuário
+// Dados do usuário
 function buscarUsuario($conexao, $usuario_id) {
     $comando = $conexao->prepare("SELECT * FROM usuarios WHERE id = ?");
     $comando->bind_param("i", $usuario_id);
@@ -21,7 +20,7 @@ function buscarUsuario($conexao, $usuario_id) {
 
 $dados = buscarUsuario($conexao, $usuario_id);
 
-// se a conta não existe mais, sai do sistema
+// Conta inexistente: sai do sistema
 if (!$dados) {
     header('Location: logout.php');
     exit();
@@ -30,13 +29,13 @@ if (!$dados) {
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $acao = $_POST['acao'] ?? '';
 
-    // enviar uma foto nova
+    // Enviar foto
     if ($acao == 'foto') {
         if (isset($_FILES['foto']) && $_FILES['foto']['error'] == 0) {
             $upload = redimensionarESalvarImagem($_FILES['foto']);
 
             if (str_starts_with($upload, 'img/')) {
-                // apaga a foto antiga da pasta img
+                // Apaga a foto antiga
                 if (!empty($dados['foto_url']) && file_exists($dados['foto_url'])) {
                     unlink($dados['foto_url']);
                 }
@@ -47,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $mensagem = "Foto de perfil atualizada!";
                 $tipo_mensagem = "sucesso";
             } else {
-                $mensagem = $upload; // mensagem de erro da função
+                $mensagem = $upload; // Mensagem de erro do upload
                 $tipo_mensagem = "erro";
             }
         } else {
@@ -56,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 
-    // remover a foto
+    // Remover foto
     if ($acao == 'remover_foto') {
         if (!empty($dados['foto_url']) && file_exists($dados['foto_url'])) {
             unlink($dados['foto_url']);
@@ -69,14 +68,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tipo_mensagem = "sucesso";
     }
 
-    // excluir a conta
+    // Excluir conta
     if ($acao == 'excluir') {
         if ($dados['usuario'] == 'admin') {
-            // o admin é a conta padrão do sistema, então não pode ser apagado
+            // A conta admin não pode ser excluída
             $mensagem = "A conta admin é a conta padrão do sistema e não pode ser excluída.";
             $tipo_mensagem = "erro";
         } else {
-            // primeiro apaga o que está ligado ao usuário (avaliações e lista)
+            // Apaga avaliações e lista do usuário
             $comando = $conexao->prepare("DELETE FROM avaliacoes WHERE usuario_id = ?");
             $comando->bind_param("i", $usuario_id);
             $comando->execute();
@@ -87,18 +86,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $comando->execute();
             $comando->close();
 
-            // apaga a foto de perfil
+            // Apaga a foto
             if (!empty($dados['foto_url']) && file_exists($dados['foto_url'])) {
                 unlink($dados['foto_url']);
             }
 
-            // agora sim apaga o usuário
+            // Apaga o usuário
             $comando = $conexao->prepare("DELETE FROM usuarios WHERE id = ?");
             $comando->bind_param("i", $usuario_id);
             $comando->execute();
             $comando->close();
 
-            // encerra a sessão e volta pro cadastro
+            // Encerra a sessão
             $_SESSION = array();
             session_destroy();
             header('Location: cadastro.php?conta=excluida');
@@ -106,11 +105,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     }
 
-    // atualiza os dados que vão aparecer na tela
+    // Atualiza os dados da tela
     $dados = buscarUsuario($conexao, $usuario_id);
 }
 
-// números do perfil
+// Totais do perfil
 $comando = $conexao->prepare("SELECT COUNT(*) AS total FROM avaliacoes WHERE usuario_id = ?");
 $comando->bind_param("i", $usuario_id);
 $comando->execute();
@@ -147,7 +146,7 @@ $tem_foto = !empty($dados['foto_url']) && file_exists($dados['foto_url']);
         <div class="mensagem <?php echo $tipo_mensagem; ?>"><?php echo $mensagem; ?></div>
     <?php endif; ?>
 
-    <!-- cartão com a foto e os números -->
+    <!-- Foto e totais -->
     <section class="perfil-topo">
         <?php if ($tem_foto): ?>
             <img src="<?php echo htmlspecialchars($dados['foto_url']); ?>" alt="Foto de perfil" class="perfil-foto">
@@ -163,7 +162,7 @@ $tem_foto = !empty($dados['foto_url']) && file_exists($dados['foto_url']);
 
     <div class="grade-perfil">
 
-        <!-- foto: enviar e remover lado a lado -->
+        <!-- Foto -->
         <form method="post" action="" enctype="multipart/form-data">
             <h3>Foto de perfil</h3>
             <div class="grupo-campo">
@@ -178,7 +177,7 @@ $tem_foto = !empty($dados['foto_url']) && file_exists($dados['foto_url']);
             </div>
         </form>
 
-        <!-- excluir a conta -->
+        <!-- Excluir conta -->
         <form method="post" action="" class="zona-perigo" onsubmit="return confirm('Tem certeza? Sua conta, suas avaliações e sua lista serão apagadas.')">
             <h3>Excluir conta</h3>
             <p class="texto-suave">Essa ação apaga sua conta, suas avaliações e sua lista. Não dá para desfazer.</p>

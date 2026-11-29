@@ -1,8 +1,7 @@
 <?php
-// Funções usadas em mais de uma página, pra não copiar o código toda hora
+// Funções usadas em mais de uma página
 
-// pega o id do vídeo no link do YouTube
-// (serve pra validar o link do trailer)
+// Pega o id do vídeo do YouTube
 function pegarIdYoutube(string $link) {
     // Formatos de link do YouTube
     $padroes = [
@@ -13,26 +12,25 @@ function pegarIdYoutube(string $link) {
     ];
 
     foreach ($padroes as $padrao) {
-        // preg_match testa se o link bate com o formato
+        // Testa se o link bate com o formato
         if (preg_match($padrao, $link, $achados)) {
             return $achados[1];
         }
     }
-    return ""; // link inválido
+    return ""; // Link inválido
 }
 
-// valida, redimensiona (GD) e salva a imagem na pasta img
-// devolve o caminho da imagem ou a mensagem de erro
+// Valida, redimensiona e salva a imagem
 function redimensionarESalvarImagem(array $arquivo, $largura = 300, $altura = 300) {
     $caminho = "img/" . uniqid() . '_' . basename($arquivo["name"]);
     $tipo = strtolower(pathinfo($caminho, PATHINFO_EXTENSION));
 
-    // validações
+    // Validações
     if (!getimagesize($arquivo["tmp_name"])) return "Arquivo não é uma imagem válida.";
     if ($arquivo["size"] > 5000000) return "Imagem muito grande. Máximo: 5 MB.";
     if (!in_array($tipo, ["jpg", "jpeg", "png"])) return "Apenas JPG e PNG são aceitos.";
 
-    // calcula o tamanho novo mantendo a proporção
+    // Novo tamanho, mantendo a proporção
     $original = imagecreatefromstring(file_get_contents($arquivo["tmp_name"]));
     $largura_original = imagesx($original);
     $altura_original = imagesy($original);
@@ -40,7 +38,7 @@ function redimensionarESalvarImagem(array $arquivo, $largura = 300, $altura = 30
     $nova_largura = (int)($largura_original * $proporcao);
     $nova_altura = (int)($altura_original * $proporcao);
 
-    // cria a imagem menor e salva
+    // Cria e salva a imagem menor
     $nova = imagecreatetruecolor($nova_largura, $nova_altura);
     imagecopyresampled($nova, $original, 0, 0, 0, 0, $nova_largura, $nova_altura, $largura_original, $altura_original);
 
@@ -53,10 +51,7 @@ function redimensionarESalvarImagem(array $arquivo, $largura = 300, $altura = 30
     return $caminho;
 }
 
-// -----------------------------------------------
-// média das notas de um filme
-// devolve a média e quantas avaliações ele tem
-// -----------------------------------------------
+// Média das notas de um filme
 function mediaDoFilme($conexao, $filme_id) {
     $comando = $conexao->prepare("SELECT nota FROM avaliacoes WHERE filme_id = ?");
     $comando->bind_param("i", $filme_id);
@@ -78,13 +73,13 @@ function mediaDoFilme($conexao, $filme_id) {
     return ['media' => $media, 'total' => $total];
 }
 
-// transforma uma nota (0 a 5) em estrelas: 4 vira ★★★★☆
+// Nota em estrelas
 function estrelas($nota) {
     $cheias = intval($nota + 0.5);
     return str_repeat('★', $cheias) . str_repeat('☆', 5 - $cheias);
 }
 
-// apaga as avaliações e os favoritos de um filme (tem que ser antes de apagar o filme)
+// Apaga avaliações e favoritos do filme
 function excluirAvaliacoesEFavoritos($conexao, $filme_id) {
     $comando = $conexao->prepare("DELETE FROM avaliacoes WHERE filme_id = ?");
     $comando->bind_param("i", $filme_id);
@@ -97,17 +92,14 @@ function excluirAvaliacoesEFavoritos($conexao, $filme_id) {
     $comando->close();
 }
 
-// -----------------------------------------------
-// desenha o cartão de um filme (usado no início, na biblioteca e na minha lista)
-// $extra = botões que aparecem embaixo do cartão (opcional)
-// -----------------------------------------------
+// Cartão de um filme
 function mostrarCartaoFilme($conexao, $filme, $extra = '', $posicao = 0) {
     $avaliacao = mediaDoFilme($conexao, $filme['id']);
 
     echo '<div class="cartao-filme">';
     echo '<a href="filme.php?id=' . $filme['id'] . '" class="cartao-link">';
 
-    // se o arquivo do pôster não existir na pasta img, mostra um quadro em branco
+    // Sem pôster, mostra um quadro em branco
     if (!empty($filme['poster_url']) && file_exists($filme['poster_url'])) {
         echo '<img class="cartao-poster" src="' . htmlspecialchars($filme['poster_url']) . '" alt="Pôster">';
     } else {

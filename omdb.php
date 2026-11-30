@@ -31,7 +31,8 @@ $lista_classicos = [
     'tt0245429' => 'A Viagem de Chihiro',
     'tt0120815' => 'O Resgate do Soldado Ryan',
     'tt0099685' => 'Os Bons Companheiros',
-    'tt0073486' => 'Um Estranho no Ninho'
+    'tt0073486' => 'Um Estranho no Ninho',
+    '' => ''
 ];
 
 // Motivo da falha da API

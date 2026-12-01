@@ -155,7 +155,7 @@ $id_video = pegarIdYoutube($filme['trailer_url'] ?? '');
             <h1><?php echo htmlspecialchars($filme['titulo']); ?></h1>
             <p class="filme-linha">
                 <?php echo htmlspecialchars($filme['ano_estudio']) ?: 'Ano não informado'; ?>
-                • <?php echo htmlspecialchars($filme['genero']); ?>
+                - <?php echo htmlspecialchars($filme['genero']); ?>
             </p>
             <p class="filme-linha">
                 Dirigido por

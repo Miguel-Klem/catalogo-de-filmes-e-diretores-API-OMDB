@@ -208,10 +208,10 @@ if (!empty($parametros)) {
         <div class="tabela-container">
             <table>
                 <thead>
-                    <tr>
+                    <tr>0
                         <th class="col-imagem">Pôster</th>
                         <th>Título</th>
-                        <th>Gênero • Ano / Estúdio</th>
+                        <th>Gênero - Ano / Estúdio</th>
                         <th>Diretor</th>
                         <th class="col-acoes">Ações</th>
                     </tr>
@@ -227,7 +227,7 @@ if (!empty($parametros)) {
                                 <?php endif; ?>
                             </td>
                             <td><a href="filme.php?id=<?php echo $linha['id']; ?>" class="link-destaque"><?php echo htmlspecialchars($linha['titulo']); ?></a></td>
-                            <td><?php echo htmlspecialchars($linha['genero']); ?> • <?php echo htmlspecialchars($linha['ano_estudio']) ?: '—'; ?></td>
+                            <td><?php echo htmlspecialchars($linha['genero']); ?> - <?php echo htmlspecialchars($linha['ano_estudio']) ?: '—'; ?></td>
                             <td><?php echo htmlspecialchars($linha['diretor_nome']); ?></td>
                             <td>
                                 <div class="botoes-acao">

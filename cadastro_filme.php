@@ -236,7 +236,7 @@ if ($diretor_id_filtro) {
                 <tr>
                     <th class="col-imagem">Pôster</th>
                     <th>Título</th>
-                    <th>Gênero • Ano / Estúdio</th>
+                    <th>Gênero - Ano / Estúdio</th>
                     <th>Diretor</th>
                     <th class="col-acoes">Ações</th>
                 </tr>
@@ -256,7 +256,7 @@ if ($diretor_id_filtro) {
                             <td><?php echo htmlspecialchars($linha['titulo']); ?></td>
                             <td>
                                 <?php echo htmlspecialchars($linha['genero']) ?: '—'; ?>
-                                • <?php echo htmlspecialchars($linha['ano_estudio']) ?: '—'; ?>
+                                - <?php echo htmlspecialchars($linha['ano_estudio']) ?: '—'; ?>
                             </td>
                             <td><?php echo htmlspecialchars($linha['diretor_nome']); ?></td>
                             <td>

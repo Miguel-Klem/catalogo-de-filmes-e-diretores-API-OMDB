@@ -1,3 +1,4 @@
+
 <?php
 // Bloqueia quem não fez login
 session_start();

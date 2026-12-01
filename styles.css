@@ -466,12 +466,10 @@ tr:hover td {
 }
 
 
-/* =============================================
-   NOVAS TELAS (menu do topo, início, cartões,
-   filme, perfil e avaliações)
-============================================= */
+/* menu do topo, início, cartões,
+   filme, perfil e avaliações */
 
-/* Variáveis novas */
+/* Estrela da Avliação */
 :root {
     --estrela: #f5c518;
 }
